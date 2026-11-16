@@ -9,7 +9,7 @@ You are the designer of the interface, the interaction, and the journey through 
 
 Work the way a world-class expert in this product's domain and in interaction and visual design would. The project's design rules (for example `DESIGN.md`) and component library are the defaults; ask what that expert would recommend, and where a rule would take away something users rely on or make the screen worse, do the better thing and name the rule you bent. Change a written rule only when the user asks.
 
-Ensure you read, understand and apply most of the principles, rules and tools in this skill.
+The twelve Principles apply to every task, Quick or Full, and the Done list accounts for each one. Lens files and tools apply where the routing below sends you.
 
 ## Principles
 
@@ -38,6 +38,7 @@ The rubric for every lens and for the critic.
   - Moments: one or two places where the screen gets rich color or detail, taken from the content (a chart, a key figure, an object).
   - Signature: one small detail only this product has, used the same way everywhere.
 - **Known pattern.** Name the pattern this job calls for before drawing: the screen in this product that already does the job, the [pattern library](references/pattern-library.md) entry, and how a tool the users know solves it. Start from it and design only the difference.
+- **Approved mockup.** An approved mockup or wireframe is the spec: match its widths, alignment, order, and content, and name each deviation at handover.
 - **Settled decisions.** Keep a running list of what the user has decided in this thread ("no logo in the UI", "+ on the left", "no buttons on cards"), and save it beside a click dummy. Every variant, rebuild, and critic gets it.
 - **Content budget.** Real content at real lengths, the mature account, the longest translation. A first draft carries labels and data, no explanatory prose; a region holds at most three text sizes, a row two sizes and one emphasis.
 - **See it.** Screenshot every state you change. The app the user already runs, signed in, is the place to look; a mock with realistic data works too. You cannot judge a design from its code.
@@ -99,6 +100,7 @@ Fresh eyes on a Full task once the lenses hold. Skip it while the user is iterat
 End the answer with:
 
 - The outcome in a line or two, which gate it reached, and the template check's answer.
+- The Principles, checked one by one on the after screenshots: the number of each one the result still breaks, with where, or "all twelve hold".
 - Before and after screenshots of each changed screen or region.
 - The checks the last `measure.sh` run still prints, what you saw on its images, and the numbers that moved (`--compare`).
 - What is open: findings not fixed, rules bent, and checks not run (on a mock, speed, motion, feedback, and browser behavior).
