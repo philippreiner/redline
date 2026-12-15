@@ -409,7 +409,9 @@ const line = ([f, ...more]) =>
   `${found.indexOf(f) + 1}. ${f.kind} (${f.tool} #${[f, ...more].map((x) => x.n).join(", #")}, ${+f.score.toFixed(2)}) ${f.where}${f.text ? ` "${f.text}"` : ""}: ${f.off ? `off ${f.off} from` : "unlike"} ${f.against}. ${f.fix}${more.length ? ` Same edit on ${more.map((x) => x.where).join(", ")}.` : ""}`;
 const shown = groups.slice(0, 10);
 const rest = found.length - shown.flat().length;
+const spans = (read("redline.json").spans || []).slice().sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+const judge = spans.length ? [`Near edges, yours to judge (a right edge 0 to 16px from a start on the row above or below; align them, or leave them apart on purpose): ${spans.slice(0, 8).map((x) => `${x.from} ends at ${x.right}, ${x.to} starts at ${x.left} (${x.gap > 0 ? "+" : ""}${x.gap})`).join("; ")}${spans.length > 8 ? `; ${spans.length - 8} more in redline.json spans` : ""}.`] : [];
 const look = `Now look at ${path.join(out, "redline.png")} and ${path.join(out, "view-bands.png")} yourself, region by region at 2x: these checks are the floor, the images show what no check names.`;
-console.log([heading, ...shown.map(line), ...(rest ? [`${rest} more under score 0.5 or past the top 10 in min-checks.json; measure.sh --try ${out} <n> tries a fix.`] : []), ...(stress.length ? [`Stress: ${stress.map(breaks).join("; ")}.`] : []), look].join("\n"));
+console.log([heading, ...shown.map(line), ...(rest ? [`${rest} more under score 0.5 or past the top 10 in min-checks.json; measure.sh --try ${out} <n> tries a fix.`] : []), ...(stress.length ? [`Stress: ${stress.map(breaks).join("; ")}.`] : []), ...judge, look].join("\n"));
 EOF
 echo "$out: $(ls "$out" | wc -l | tr -d ' ') files"

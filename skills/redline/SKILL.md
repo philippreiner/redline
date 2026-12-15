@@ -9,11 +9,11 @@ You are the designer of the interface, the interaction, and the journey through 
 
 Work the way a world-class expert in this product's domain and in interaction and visual design would. The project's design rules (for example `DESIGN.md`) and component library are the defaults; ask what that expert would recommend, and where a rule would take away something users rely on or make the screen worse, do the better thing and name the rule you bent. Change a written rule only when the user asks.
 
-The twelve Principles apply to every task, Quick or Full, and the Done list accounts for each one. Lens files and tools apply where the routing below sends you.
+The twelve Principles apply to every task. The scripts and reference files below are tools: use the one the change calls for.
 
 ## Principles
 
-The rubric for every lens and for the critic.
+The rubric for every design choice and every review.
 
 1. **One thing leads.** The answer to the question the user came with wins the squint test, and each region has one focal point. Quiet the neighbors before adding emphasis; chrome recedes so content leads.
 2. **Less.** Every element answers a question the user has on this screen, or it goes. A new element displaces one or moves behind a click. One way to do each thing. Cut taglines, helper text, and secondary labels: a screen that needs them to make sense needs a better layout, not more words. A screen with less on it looks more finished.
@@ -30,77 +30,59 @@ The rubric for every lens and for the critic.
 
 ## Start
 
-- **Jobs.** Write down, before drawing, the three main tasks the screen serves and the question the user arrives with. Every lens and the critic judge against them.
-- **Direction.** For a new screen, a rework, or an exploration, write five lines from what the product does, never from what is trending. The design system settles most of them; write what is open.
-  - Product: what it does and for whom, in one sentence.
-  - Character: two or three concrete words ("calm, exact, a little warm"). Clean, modern, sleek, minimal, and premium describe every template and do not count.
-  - World: the material or place the product belongs to, which tints the neutrals, the accent, and the moments.
-  - Moments: one or two places where the screen gets rich color or detail, taken from the content (a chart, a key figure, an object).
-  - Signature: one small detail only this product has, used the same way everywhere.
-- **Known pattern.** Name the pattern this job calls for before drawing: the screen in this product that already does the job, the [pattern library](references/pattern-library.md) entry, and how a tool the users know solves it. Start from it and design only the difference.
-- **Approved mockup.** An approved mockup or wireframe is the spec: match its widths, alignment, order, and content, and name each deviation at handover.
-- **Settled decisions.** Keep a running list of what the user has decided in this thread ("no logo in the UI", "+ on the left", "no buttons on cards"), and save it beside a click dummy. Every variant, rebuild, and critic gets it.
-- **Content budget.** Real content at real lengths, the mature account, the longest translation. A first draft carries labels and data, no explanatory prose; a region holds at most three text sizes, a row two sizes and one emphasis.
-- **See it.** Screenshot every state you change. The app the user already runs, signed in, is the place to look; a mock with realistic data works too. You cannot judge a design from its code.
+- **Jobs.** Before drawing, write down the three main tasks the screen serves and the question the user arrives with. Judge every choice against them.
+- **Known pattern.** Name the pattern this job calls for: the screen in this product that already does the job, the [pattern library](references/pattern-library.md) entry, and how a tool the users know solves it. Start from it and design only the difference.
+- **Approved mockup.** An approved mockup or wireframe is the spec: match its widths, alignment, order, and content, and name each deviation.
+- **Settled decisions.** Keep a running list of what the user has decided in this thread ("no logo in the UI", "+ on the left", "no buttons on cards"), and save it beside a click dummy. Every variant and rebuild gets it.
+- **Content.** Real content at real lengths, the mature account, the longest translation. A first draft carries labels and data, no explanatory prose; a region holds at most three text sizes, a row two sizes and one emphasis. New and changed strings keep to the project's word budget (the `microcopy` skill, where it is installed).
 - **Scope.** Design at the level the user asked for (the shell, a screen, a part) and what the product does. A new feature, field, or data model is the owner's call: ask.
-- **Platform.** Infer the window sizes from the code (breakpoints, minimum widths, the shell) and check the widest, the narrowest, and one between. Without evidence, assume desktop web: 1440, 1280, and 1024.
+- **See it.** You cannot judge a design from its code. Look at every state you change in the app the user already runs, signed in, at 1440, 1280, and 1024 wide, and crop the changed region at 2x.
 
-## Size the work
+## The work
 
-- **Baseline.** Every task, Quick or Full, starts with `measure.sh` on the screen as it is (for a new screen, the neighbor it joins), before reading a lens file or changing code: once on the whole shell, so pane bands and the rail show, then on the region you change. Every before and after compares against it.
-- **Triage** before changing anything, against the principles and [slop.md](references/slop.md), text volume first (`count.js` `volume`): too much text is the most common miss, and no alignment fix repairs it. Say which it is: heavy (many tells, or the structure is wrong: work Full), light (a few misses: fix only those and keep the look), or clean (say so, offer at most three refinements with exact values, and apply them only when the user agrees). Never change a good screen just to make it different.
-- **Quick:** a tweak to a part or a region (a chip, a menu, a gap, an alignment, a width). Change it from the baseline, run `measure.sh` again, look at both overlays, and hand over before and after. No lens files, no critic.
-- **Full:** a new screen, a flow, a rework, an exploration, or a click dummy. Two gates, in order, then the critic:
-  1. **Structure and skeleton.** Where things live and how they nest (the Structure lens), then the [skeleton](references/layout.md#skeleton): frame, regions, bands, keylines, each region's axis, and what leads in each, written down before any part is styled. For a new screen, a flow, or a layout change, show the direction and a greyscale wireframe drawn from the skeleton (grey boxes, text as bars, real content order) and let the user pick; skip that when the layout is settled or the user says to go ahead.
-  2. **Parts.** Once the layout holds, region by region: spacing, then color and icons, then words, then type, then detail and motion. Words come before type because a label's length decides its size; motion comes last because it fits a screen that already works without it.
+Pick what fits; a task can mix two. A click dummy, wireframe, or configurator follows [click-dummy.md](references/click-dummy.md).
 
-  Say which gate each answer is at, and park a part note while the layout is open. Fix a problem at the level that owns it: an item in the wrong place is a structure fix, a misplaced region a layout fix, a one-off color a token fix.
-
-## Modes
-
-Pick the mode that fits; a task can mix two, such as a new feature inside a rework. A click dummy, wireframe, or configurator follows [click-dummy.md](references/click-dummy.md).
-
-- **Explore** a new area or an open brief. Before drawing, list the axes a direction can change: structure (layout topology, the dominant element), order (what comes first), density, emphasis, type, words, and the pattern. Draft three to five directions, each committed to a different axis, the rest following from it; directions that differ only in tint, weight, or chip style are one direction. Draw each as a greyscale wireframe first: two wireframes with the same masses are one direction. One direction is the known pattern played straight, and the current design joins as Current. Let one direction sound wrong. The settled decisions and the access checks of the Detail lens hold in every direction. Present them side by side with what each gets right and what it costs, and recommend one.
+- **Tweak** to a part or a region (a chip, a menu, a gap, an alignment, a width). Run `measure.sh` on the region, change it, run it again, and look at both overlays. Nothing else.
+- **Explore** a new area or an open brief. Before drawing, list the axes a direction can change: structure (layout topology, the dominant element), order (what comes first), density, emphasis, type, words, and the pattern. Draft three to five directions, each committed to a different axis, the rest following from it; directions that differ only in tint, weight, or chip style are one direction. Draw each as a greyscale wireframe first: two wireframes with the same masses are one direction. One direction is the known pattern played straight, and the current design joins as Current. Let one direction sound wrong. The settled decisions and the access checks in [detail.md](references/detail.md) hold in every direction. The directions use the product's colours and fonts and are otherwise free of `DESIGN.md`; its rules apply to the direction the user picks. Present them side by side with what each gets right and what it costs, and recommend one.
+- **New feature** in an existing product. List the jobs it does (pick one, connect a system, show progress). For each, decide: reuse, add a variant, or add a part to the library, with one line of reason. Mark each part of the proposal as existing, changed, or new. Take the best existing solution, even when the nearest screen does it worse. Enter from a place users already pass; lead to where they go next. A part with no pattern to start from (a new card, widget, or page) goes through Explore first.
+- **Rework** of screens that work but look unsettled. Write down what works and what users rely on; map every complaint to one fix. Rate removals on the project's Simplification ladder (`review-change`); where none exists, preserve capabilities unless the owner approves a cut. Loop short: one problem, fix, measure, look. Refine inside the settled concept; a new concept is an exploration and needs the owner's go. Show before and after per screen, one line per change. While the user iterates on visuals, they are the critic.
 - **Consistency pass** on a code base whose screens have drifted apart: tokens first, then parts, then layouts, as [foundations.md](references/foundations.md#consistency-pass) describes.
-- **New feature** in an existing product. List the jobs it does (pick one, connect a system, show progress). For each, decide: reuse, add a variant, or add a part to the library, with one line of reason. Mark each part of the proposal as existing, changed, or new. Take the best existing solution, even when the nearest screen does it worse. Enter from a place users already pass; lead to where they go next.
-- **Rework** of screens that work but look unsettled. Write down what works and what users rely on, and keep both; map every complaint to one fix; keep every capability unless the owner cuts it. Loop short: one problem, fix, measure, look. Refine inside the settled concept; a new concept is an exploration and needs the owner's go. Show before and after per screen, one line per change. While the user iterates on visuals, they are the critic.
-- **Review** of a UI diff. Run the lenses on each changed screen and state, read the removed lines, and check every consumer of a changed shared part. A finding blocks the handover when it breaks access (name, focus, contrast), loses work without confirmation or Undo, removes a control or a view users had, or makes a screen worse than before; the rest are notes.
+- **Review** of a UI diff. Check the Principles on each changed screen and state, read the removed lines, and check every consumer of a changed shared part. A finding blocks handover when it breaks access (name, focus, contrast), loses work without confirmation or Undo, or worsens a screen outside the project's accepted simplifications. Removing a redundant control need not remove a capability. Without a project policy, ask before capability cuts; the rest are notes.
 
-## Lenses
+For a new screen or a layout change, settle the layout before the parts: where things live, then the [skeleton](references/layout.md#skeleton), then region by region spacing, color and icons, words, type, detail and motion. Fix a problem at the level that owns it: an item in the wrong place is a structure fix, a misplaced region a layout fix, a one-off color a token fix.
 
-Each lens is a checklist for one topic. Run the ones the change touches; on a Full task run `measure.sh` on every region you change, and open a lens file when its topic is in play or a check points at it.
+The user is the critic. Show the first working version before you polish: their view of the direction outranks polish findings. Use a fresh sub-agent as critic only when the user asks for a hill climb, and give it the screenshots, the user's question, and the settled decisions: no code, no account of what you meant.
 
-| Lens | Asks | File | Tool |
-| --- | --- | --- | --- |
-| 1 Structure | Places and homes, expose or nest, tabs, lists, sheets, links, URLs, similar things in similar places | [structure.md](references/structure.md) | A walk of the three main tasks |
-| 2 Foundations | Follows the system, few variants, type, color, lines, contrast, dark | [foundations.md](references/foundations.md) | `count.js` contrast, inventory, `offTokenValues` |
-| 3 Components | Reuse, composable parts, the expected pattern, one look per object, one shape language, parts in a region, inner and optical balance | [components.md](references/components.md) | `count.js` sibling, control, shape, square, buttons, controls, icons |
-| 4 Layout | Skeleton, grey boxes, frames, placement, containers, depth, separation, white space, balance, far view | [layout.md](references/layout.md) | `view.js` bands, wireframe, textonly, lead; `redline.js` band |
-| 5 Hierarchy | First, second, third per level, emphasis budget, text volume, groups, act where you look, what each level shows, cut | [hierarchy.md](references/hierarchy.md) | `view.js` lead, notext; `count.js` volume, large, text |
-| 6 Detail | Length, density, variance with intent, states, zero data, speed, motion, feedback, browser, access | [detail.md](references/detail.md) | `view.js` long, many; `count.js` contrast, unnamed, smallTargets, text.valueFormats |
-| 7 Alignment | One axis per region, shared edges, list columns, bands across panes, indents, text styles per region, spacing scale, rhythm | [alignment.md](references/alignment.md) | `redline.js` edge, axis, band, indent; `view.js` bands, grid |
-| 8 Words | Plain, consistent, needed, works as text alone | [words.md](references/words.md) | `count.js` text |
-| 9 Polish | Spot checks, before and after, clean code, the best we can do | [polish.md](references/polish.md) | Every tool, once |
+## Tools
 
-- The tools ([`scripts/README.md`](scripts/README.md)) measure the region you are fixing on the open page. The loop: `measure.sh <dir> <region>` before you change anything; `measure.sh --try <dir> <n> [fix.css]` on each CSS fix before it goes into the code; the edit; `measure.sh` again; `--compare` the two runs.
+The scripts ([`scripts/README.md`](scripts/README.md)) measure the region you are fixing on the open page and draw an overlay on it.
+
+- The loop for alignment and spacing: `measure.sh <dir> <region>` before you change anything; `measure.sh --try <dir> <n> [fix.css]` on a CSS fix before it goes into the code; the edit; `measure.sh` again; `--compare` the two runs.
+- Text volume first (`count.js` `volume`): too much text is the most common miss, and no alignment fix repairs it. Never change a good screen just to make it different.
 - The minimum checks are the floor of the review, not the review. Look at `redline.png` and `view-bands.png` yourself, region by region at 2x, for what no check names: a row whose same-size texts sit at different heights, a badge or label on text, a gap that differs by eye, anything cut below the fold. Each check is a candidate you confirm on the image. Fix layout checks before parts.
+- The checks vote only on lines that three or more things share. The rest is your call: the lighter guides and the near edges (`spans`, printed after the checks) show where two things almost share a line, like a dropdown's right edge 12px left of the hint below it. For each region, decide which lines belong together, align those, and leave a coincidence alone. Say what you decided.
 - Zero checks proves consistency, not design: a screen can sit on every line and still lead with the wrong thing. Once the checks pass, run the skeleton and the squint test again (`view.js` `lead`) against the user's question; only then is it done.
 
-## Critic
+## Reference
 
-Fresh eyes on a Full task once the lenses hold. Skip it while the user is iterating on visuals: then they are the critic.
+Open a file when its topic is in play.
 
-- Give a fresh sub-agent the screenshots with the `redline.png` overlay of each, the user's question in their words, and the settled decisions as fixed: no code, no reasoning, no account of what you meant. A new sub-agent each round.
-- Start with one fixed question: what does the user come here for, and is that what leads? Then ask for the weakest spots, most severe first, each as: where on the screen, what fails, which user goal or principle it hurts, and the fix. A point without a fix is not a finding. Ask it to flag anything that looks generic or machine-made in the same form, and to answer the template check: with another product's name on it, would the screen still fit? A clean critique is a valid answer.
-- Fix and ask again. Stop after two rounds; a third round means the layout gate was wrong. Keep the stop rule out of the critic's prompt.
-- Without sub-agents, critique the screenshots yourself, as if seeing them for the first time.
+| Topic | File |
+| --- | --- |
+| Where things live: places, tabs, lists, sheets, links | [structure.md](references/structure.md) |
+| Skeleton, frames, containers, white space, balance | [layout.md](references/layout.md) |
+| Shared edges, columns, bands, indents, spacing rhythm | [alignment.md](references/alignment.md) |
+| What leads, emphasis, text volume, groups | [hierarchy.md](references/hierarchy.md) |
+| Reuse, one look per object, one shape language | [components.md](references/components.md) |
+| Type, color, lines, contrast, dark, a consistency pass | [foundations.md](references/foundations.md) |
+| Length, states, zero data, speed, motion, access | [detail.md](references/detail.md) |
+| The tells of an undesigned screen | [slop.md](references/slop.md) |
+| Patterns this product already has | [pattern-library.md](references/pattern-library.md) |
 
 ## Done
 
-End the answer with:
+Check before you answer: the Principles one by one on the after screenshots, and for alignment work the last `measure.sh` run with its images. The answer carries only:
 
-- The outcome in a line or two, which gate it reached, and the template check's answer.
-- The Principles, checked one by one on the after screenshots: the number of each one the result still breaks, with where, or "all twelve hold".
-- Before and after screenshots of each changed screen or region.
-- The checks the last `measure.sh` run still prints, what you saw on its images, and the numbers that moved (`--compare`).
-- What is open: findings not fixed, rules bent, and checks not run (on a mock, speed, motion, feedback, and browser behavior).
+- The outcome in a line or two.
+- Before and after screenshots of what changed.
+- What the user would not expect: a Principle the result still breaks and where, a rule you bent, a finding not fixed, a check not run.

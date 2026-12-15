@@ -43,4 +43,4 @@ A configurator is one dummy with a switch per part or per region, so the user ca
 
 ## Into the product
 
-The dummy is a draft, not the spec. Once the user picks, build the real screen from the decision and the library, held to every lens. Optional, for a large dummy: list every element and state it shows, check each one off in the product, and show the dummy and the product side by side at one window size before handover.
+The dummy is a draft, not the spec. Once the user picks, build the real screen from the decision and the library, held to every Principle. Optional, for a large dummy: list every element and state it shows, check each one off in the product, and show the dummy and the product side by side at one window size before handover.

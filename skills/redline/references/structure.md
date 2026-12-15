@@ -1,6 +1,6 @@
 # 1 Structure
 
-The information architecture: which places exist, what each holds, how they nest, and how people move between them. Settle it in the layout gate, before the frame: a clean screen in the wrong place still fails.
+The information architecture: which places exist, what each holds, how they nest, and how people move between them. Settle it first, before the frame: a clean screen in the wrong place still fails.
 
 ## Objects and places
 
