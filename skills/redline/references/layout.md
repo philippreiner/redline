@@ -1,6 +1,6 @@
 # 4 Layout and shell
 
-Start with the big picture: good detail cannot fix a wrong frame. This lens is the layout gate: look at the screen the way a loading skeleton shows it, grey boxes only, and decide what goes where before any part gets styled.
+Start with the big picture: good detail cannot fix a wrong frame. Settle the layout before any part: look at the screen the way a loading skeleton shows it, grey boxes only, and decide what goes where before any part gets styled.
 
 ## Skeleton
 
@@ -19,7 +19,7 @@ Regions: rail 240 | list 360 | detail, the rest, content capped at 880
 Bands: header 48 in all three panes; detail foot 56 for the composer
 Keylines: 24 rail, 264 list, 624 detail title and content
 Axis: all start-aligned; the list's empty state centered
-Lead: the detail title, then the health line, then the next due commitment
+Lead: the detail title, then the health line, then the next due task
 ```
 
 ## Grey boxes

@@ -6,6 +6,11 @@
 // down where three or more starts share an x or along a painted edge (dashed: shared right
 // edges) and across through shared box and edge tops and bottoms, each over its column only,
 // its count in small light digits at one end, left out where it would cover text or a badge.
+// Lighter guides draw where only two share a line, and count what no check measures: a label or
+// control after its icon, a row's parts under a stretched link, the outer box of data, and text
+// baselines; so the inside of a card shows. Visually hidden text (sr-only) is never a start.
+// Near edges (`spans`, blue dotted): a right edge 0 to 16px from a start on the row above or below,
+// with the gap; no check, the reader judges whether the two belong on one line.
 // A red mark sits on a start 1 to 3px off a guide, an orange one 4 to 8px off (12px inside a
 // card); of two guides within 8px the weaker one's members are off. A start is measured only
 // against starts in its own painted container, or, on the column, against the column's own;
@@ -259,13 +264,15 @@
     const [top, bottom, left, right] = [Math.max(0, L.top), Math.min(innerHeight, L.bottom), Math.max(0, L.left), Math.min(innerWidth, L.right)];
     const inView = (r) => r.width > 0 && r.height > 0 && r.bottom > top && r.top < bottom && r.right > left && r.left < right;
     const shown = (el) => !el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
-    const topmost = (el, r) => {
+    const topmost = (el, r, through = false) => {
       const x = Math.min(innerWidth - 1, Math.max(0, r.left + 2)),
         y = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
-      const hit = document.elementFromPoint(x, y);
+      // A stretched link (an empty, unpainted box laid over a row so the whole row clicks) covers nothing.
+      const veil = (n) => getComputedStyle(n).position === "absolute" && !paintedBox(n) && ![...n.children].some((k) => k.getBoundingClientRect().width > 1);
+      const hit = through ? document.elementsFromPoint(x, y).find((h) => h === el || el.contains(h) || h.contains(el) || !veil(h)) : document.elementFromPoint(x, y);
       return !!hit && (hit === el || el.contains(hit) || hit.contains(el));
     };
-    const skip = (el) => !!el.closest(".proto, select, option, script, style, template, noscript") || isData(el);
+    const skip = (el) => !!el.closest(".proto, option, optgroup, script, style, template, noscript") || isData(el);
     // A name an agent can search for: the nearest element that is not a bare i, div, span, or svg.
     const named = (el) => {
       let n = el;
@@ -481,20 +488,25 @@
         continue;
       }
       if (box) boxes.add(el);
-      if (!shown(el) || !topmost(el, r)) continue;
+      // Under a stretched link it draws guides, never a check.
+      const under = !topmost(el, r);
+      if (!shown(el) || (under && !topmost(el, r, true))) continue;
       const big = media && r.width > 48 && r.height > 48;
       if (box && pushedRight(el, r)) start(el, r, "box", { x: 0 });
       else start(el, r, big ? "edge" : box ? "box" : "media", box ? visibleSides(el, r) : {});
+      starts[starts.length - 1].veiled = under;
     }
     // Text: the first line of a visible run outside a box, a table, and data.
-    const runs = [];
+    const runs = [],
+      veiledRuns = [];
     const walk = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.nodeValue.trim() ? 1 : 2),
     });
     for (let n; (n = walk.nextNode()); ) {
       const el = n.parentElement,
         r = firstRect(n);
-      if (!r || !inView(r) || el.closest("table") || inBox(el) || skip(el) || !shown(el) || !topmost(el, r)) continue;
+      // Visually hidden text (sr-only, 1px by 1px) shows nothing.
+      if (!r || (el.getBoundingClientRect().width <= 1 && el.getBoundingClientRect().height <= 1) || !inView(r) || el.closest("table") || inBox(el) || skip(el) || !shown(el) || !topmost(el, r, true)) continue;
       // Centered text (a label in a tile) has no edge to line up.
       const block = [el, el.parentElement].find((b) => {
         const q = b?.getBoundingClientRect(),
@@ -502,34 +514,63 @@
         return q && q.width - r.width > 8 && Math.abs(mid - (r.left + r.right) / 2) <= 2;
       });
       if (block) continue;
-      runs.push({ el, r, n, right: pushedRight(el, r) });
+      (topmost(el, r) ? runs : veiledRuns).push({ el, r, n, right: pushedRight(el, r) });
     }
-    for (const t of runs) {
+    // A text's baseline: its line's bottom less the font's descent, so a guide runs under the letters
+    // (style lines, and the lighter guides across).
+    const ruler = document.createElement("canvas").getContext("2d");
+    const descent = (el) => {
+      const cs = getComputedStyle(el);
+      ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      return ruler.measureText("x").fontBoundingBoxDescent || 0;
+    };
+    for (const t of [...runs, ...veiledRuns]) {
       start(t.el, t.r, "text", { x: !t.right, end: t.right, top: 0, bot: 0 });
       Object.assign(starts[starts.length - 1], {
+        veiled: veiledRuns.includes(t),
         size: px(t.el, "fontSize"),
         label: short(t.n.nodeValue),
+        base: Math.round(t.r.bottom - descent(t.el)),
       });
     }
     // A text, box, or dot that follows text, an icon, or a dot on its line (within 16px) is not a
     // start; a control's label is.
-    const dots = starts.filter((s) => (s.el.tagName === "svg" || (s.kind === "box" && s.r.width <= 16 && s.r.height <= 16)) && !s.el.matches(CONTROL)).map((s) => s.r);
+    const dots = starts.filter((s) => !s.veiled && (s.el.tagName === "svg" || (s.kind === "box" && s.r.width <= 16 && s.r.height <= 16)) && !s.el.matches(CONTROL)).map((s) => s.r);
     const solid = [...runs.map((t) => t.r), ...dots];
     const follows = (r) => solid.some((q) => q !== r && q.right <= r.left + 1 && r.left - q.right <= 16 && Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) >= 0.5 * Math.min(q.height, r.height));
     // Likewise a text, box, or dot with something after it on its line (within 16px) has no right edge.
-    const inline = [...runs.map((t) => t.r), ...starts.filter((s) => s.kind !== "edge" && s.kind !== "tcol").map((s) => s.r)];
+    const inline = [...runs.map((t) => t.r), ...starts.filter((s) => !s.veiled && s.kind !== "edge" && s.kind !== "tcol").map((s) => s.r)],
+      veiledInline = [...inline, ...starts.filter((s) => s.veiled && s.kind !== "edge" && s.kind !== "tcol").map((s) => s.r)];
     for (const s of starts)
       if (
         s.kind !== "edge" &&
         s.kind !== "tcol" &&
-        inline.some((q) => q !== s.r && q.left >= s.r.right - 1 && q.left - s.r.right <= 16 && Math.min(q.bottom, s.r.bottom) - Math.max(q.top, s.r.top) >= 0.5 * Math.min(q.height, s.r.height))
+        (s.veiled ? veiledInline : inline).some((q) => q !== s.r && q.left >= s.r.right - 1 && q.left - s.r.right <= 16 && Math.min(q.bottom, s.r.bottom) - Math.max(q.top, s.r.top) >= 0.5 * Math.min(q.height, s.r.height))
       )
         s.end = null;
-    starts.splice(0, starts.length, ...starts.filter((s) => s.kind === "edge" || s.kind === "tcol" || !follows(s.r)));
+    // A follower (the label after an icon, the select after its icon) or a part under a stretched link
+    // still draws guides, never a check.
+    const follower = (s) => s.kind !== "edge" && s.kind !== "tcol" && follows(s.r);
+    const guideOnly = starts.filter((s) => s.veiled || follower(s)).map((s) => ({ ...s, drawOnly: true }));
+    starts.splice(0, starts.length, ...starts.filter((s) => !s.veiled && !follower(s)));
+    // Data (a chart, a waveform, an avatar) is one box: its outer edges draw guides too, never a check.
+    const dataRoot = (el) => (el.matches("svg") ? !icon(el) : el.matches("canvas, [role=img], progress, meter") || dataEls.has(el));
+    const inData = (el) => {
+      for (let n = el.parentElement; n && n !== layer; n = n.parentElement) if (dataRoot(n)) return true;
+      return false;
+    };
+    for (const el of layer.querySelectorAll("*")) {
+      if (!dataRoot(el) || inData(el) || el.closest(".proto, template, noscript")) continue;
+      const r = el.getBoundingClientRect();
+      if (!inView(r) || r.width < 8 || !shown(el)) continue;
+      start(el, r, "data");
+      guideOnly.push({ ...starts.pop(), drawOnly: true });
+    }
 
-    // Guides per scope (column + level). A guide: three or more starts at one value, or an edge.
+    // Guides per scope (column + level). A guide checks against three or more starts at one value, or
+    // an edge; it draws from two, followers and data included, so the inside of a card shows its lines too.
     const scopes = new Map();
-    for (const s of starts) {
+    for (const s of [...starts, ...guideOnly]) {
       const k = scopes.get(s.col) || new Map();
       scopes.set(s.col, k.set(s.lvl, [...(k.get(s.lvl) || []), s]));
     }
@@ -539,9 +580,11 @@
       return by;
     };
     const guide = (l) => l.length >= 3 || l.some((m) => m.s.kind === "edge");
+    const pair = (l) => l.length >= 2 || l.some((m) => m.s.kind === "edge");
     const lines = [],
       ends = [],
       rows = [],
+      spans = [],
       misses = [],
       insets = [];
     const area = (s) => s.r.width * s.r.height;
@@ -557,9 +600,12 @@
           left: Math.max(left, C.left),
           right: Math.min(right, C.right),
         };
-        const byX = group(list.filter((s) => s.x !== null).map((s) => ({ s, at: s.x })));
-        const byR = group(list.filter((s) => s.end !== null).map((s) => ({ s, at: s.end })));
-        const byY = group(list.flatMap((s) => [s.top, s.bot].filter((y) => y !== null).map((y) => ({ s, at: y }))));
+        const xs = (l) => group(l.filter((s) => s.x !== null).map((s) => ({ s, at: s.x })));
+        const rs = (l) => group(l.filter((s) => s.end !== null).map((s) => ({ s, at: s.end })));
+        const ys = (l, base) => group(l.flatMap((s) => [s.top, s.bot, base ? s.base : null].filter((y) => y != null).map((y) => ({ s, at: y }))));
+        const core = list.filter((s) => !s.drawOnly);
+        const [byX, byR, byY] = [xs(core), rs(core), ys(core)];
+        const [allX, allR, allY] = [xs(list), rs(list), ys(list, true)];
         // A guide runs over its members and the starts off it, within the column.
         const along = (l, at, by, h) => {
           const near = [...by].filter(([v]) => Math.abs(v - at) <= 8).flatMap(([, k]) => k.map((m) => m.s.r));
@@ -577,10 +623,12 @@
         };
         // A lone edge is drawn only when something is off it.
         const lone = (l, at, axis) => l.length === 1 && !misses.some((m) => m.axis === axis && m.guide === at && m.s.col === col && m.s.lvl === l[0].s.lvl);
+        // A weak guide (two starts, or one with followers or data) draws lighter than one that checks.
         const drawn = () => {
-          for (const [x, l] of byX) if (guide(l) && !lone(l, x, "x")) lines.push({ x, n: l.length, ...along(l, x, byX) });
-          for (const [x, l] of byR) if (guide(l) && !lone(l, x, "end")) ends.push({ x: x - 1, n: l.length, ...along(l, x, byR) });
-          for (const [y, l] of byY) if (guide(l) && !lone(l, y, "y")) rows.push({ y, n: l.length, ...along(l, y, byY, true) });
+          const weak = (by, at) => !guide(by.get(at) || []);
+          for (const [x, l] of allX) if (pair(l) && !lone(l, x, "x")) lines.push({ x, n: l.length, weak: weak(byX, x), ...along(l, x, allX) });
+          for (const [x, l] of allR) if (pair(l) && !lone(l, x, "end")) ends.push({ x: x - 1, n: l.length, weak: weak(byR, x), ...along(l, x, allR) });
+          for (const [y, l] of allY) if (pair(l) && !lone(l, y, "y")) rows.push({ y, n: l.length, weak: weak(byY, y), ...along(l, y, allY, true) });
         };
         // Padding inside its own visible box (a callout, a tinted note) is not an offset.
         const boxed = (s) => {
@@ -628,6 +676,23 @@
         );
         check(byY, "y", [...byY.values()].flat());
         drawn();
+        // Near edges: a right edge 0 to 16px from where a thing on the row above or below starts (a
+        // dropdown's end over a hint's start). No check: the reader judges whether they belong on one line.
+        // A thing after text on its line sits where the text ends, so it is no edge to line up.
+        const afterText = (r) => [...runs, ...veiledRuns].some((t) => t.r !== r && t.r.right <= r.left + 1 && r.left - t.r.right <= 16 && Math.min(t.r.bottom, r.bottom) - Math.max(t.r.top, r.top) >= 0.5 * Math.min(t.r.height, r.height));
+        const rightOf = (s) => (s.kind === "text" ? s.end : s.kind === "tcol" || (s.r.width <= 24 && s.r.height <= 24) ? null : Math.round(s.r.right));
+        for (const a of list) {
+          const at = rightOf(a);
+          if (at == null || afterText(a.r)) continue;
+          let best = null;
+          for (const b of list) {
+            if (b === a || b.x === null || b.el === a.el || afterText(b.r) || related(a, b) || Math.min(a.r.bottom, b.r.bottom) > Math.max(a.r.top, b.r.top)) continue;
+            const d = b.x - at,
+              v = Math.max(a.r.top, b.r.top) - Math.min(a.r.bottom, b.r.bottom);
+            if (Math.abs(d) <= 16 && v <= 48 && (!best || Math.abs(d) < Math.abs(best.d) || (Math.abs(d) === Math.abs(best.d) && v < best.v))) best = { b, d, v };
+          }
+          if (best) spans.push({ a, b: best.b, at, to: best.b.x, d: best.d });
+        }
         // Inset: a lone text start 9 to 16px inside a guide of three or more column-mates.
         const strong = [...byX].filter(([, l]) => l.length >= 3).map(([at]) => at);
         for (const [x, l] of byX) {
@@ -689,13 +754,6 @@
     // text style (size, weight, color) that most cells carry sits on one line, its first line's baseline.
     // A cell's text 2 to 20px off (40 when a taller text above it pushes it) is a mover; each such
     // line is drawn across the row (`across`).
-    // A text's baseline: its line's bottom less the font's descent, so a guide runs under the letters.
-    const ruler = document.createElement("canvas").getContext("2d");
-    const descent = (el) => {
-      const cs = getComputedStyle(el);
-      ruler.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      return ruler.measureText("x").fontBoundingBoxDescent || 0;
-    };
     const baselines = [],
       across = [];
     for (const p of [layer, ...layer.querySelectorAll("*")]) {
@@ -1741,6 +1799,7 @@
       .v { width: 1px; background: rgb(230 0 90 / .7); }
       .r { width: 0; background: none; border-left: 1px dashed rgb(230 0 90 / .75); }
       .h { height: 1px; background: rgb(230 0 90 / .45); }
+      .w { opacity: .55; }
       i > span { position: absolute; font: 400 8px/1 ui-monospace, Menlo, monospace; color: rgb(230 0 90 / .6); }
       .edge { box-shadow: none; background: rgb(230 0 0); }
       .edge.far { background: rgb(245 130 0); }
@@ -1752,9 +1811,18 @@
       .baseline, .inset { box-shadow: 0 0 0 1.5px rgb(120 60 220); }
       .baseline b, .inset b { background: rgb(120 60 220); }
       .x { height: 0; border-top: 1px dashed rgb(120 60 220 / .8); }
-    </style>${across.map((l) => `<i class="x" style="left:${l.left}px;top:${l.y}px;width:${l.right - l.left}px"></i>`).join("")}${rows.map((l) => `<i class="h" style="left:${l.left}px;top:${l.y}px;width:${l.right - l.left}px"><span>${l.n}</span></i>`).join("")}${lines
-      .map((l) => `<i class="v" style="left:${l.x}px;top:${l.top}px;height:${l.bottom - l.top}px"><span>${l.n}</span></i>`)
-      .join("")}${ends.map((l) => `<i class="v r" style="left:${l.x}px;top:${l.top}px;height:${l.bottom - l.top}px"><span>${l.n}</span></i>`).join("")}${[
+      .s { width: 0; border-left: 1px dotted rgb(0 130 200 / .9); }
+      .sg { height: 0; border-top: 1px solid rgb(0 130 200 / .9); }
+      .sg > span { color: rgb(0 130 200); top: -10px; left: 0; font-weight: 600; }
+    </style>${spans
+      .map(({ a, b, at, to, d }) => {
+        const [top, bottom] = [Math.min(a.r.top, b.r.top), Math.max(a.r.bottom, b.r.bottom)],
+          y = (Math.min(a.r.bottom, b.r.bottom) + Math.max(a.r.top, b.r.top)) / 2;
+        return `<i class="s" style="left:${at}px;top:${top}px;height:${bottom - top}px"></i>${d ? `<i class="s" style="left:${to}px;top:${top}px;height:${bottom - top}px"></i><i class="sg" style="left:${Math.min(at, to)}px;top:${y}px;width:${Math.abs(d)}px"><span>${d}</span></i>` : ""}`;
+      })
+      .join("")}${across.map((l) => `<i class="x" style="left:${l.left}px;top:${l.y}px;width:${l.right - l.left}px"></i>`).join("")}${rows.map((l) => `<i class="h${l.weak ? " w" : ""}" style="left:${l.left}px;top:${l.y}px;width:${l.right - l.left}px"><span>${l.n}</span></i>`).join("")}${lines
+      .map((l) => `<i class="v${l.weak ? " w" : ""}" style="left:${l.x}px;top:${l.top}px;height:${l.bottom - l.top}px"><span>${l.n}</span></i>`)
+      .join("")}${ends.map((l) => `<i class="v r${l.weak ? " w" : ""}" style="left:${l.x}px;top:${l.top}px;height:${l.bottom - l.top}px"><span>${l.n}</span></i>`).join("")}${[
       ...misses.map((m) => [m, "edge"]),
       ...heads.map((m) => [m, "edge"]),
       ...rowPairs.map((m) => [m, "baseline"]),
@@ -1850,6 +1918,13 @@
       ...(warning && { warning }),
       lines: lines.length + ends.length,
       rows: rows.length,
+      spans: spans.map(({ a, b, at, to, d }) => ({
+        from: `${sel(named(a.el))} "${a.label || textOf(a.el, a.r)}"`,
+        right: at,
+        to: `${sel(named(b.el))} "${b.label || textOf(b.el, b.r)}"`,
+        left: to,
+        gap: d,
+      })),
       near: near.map(item),
       far: far.map(item),
       checks: checks.map(({ list, ...f }) => f),

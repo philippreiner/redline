@@ -39,7 +39,7 @@ Choose by the task, content, frequency, and need to compare. These are defaults,
 | Pattern | Use for | Example | Boundary |
 | --- | --- | --- | --- |
 | Tabs | Peer sections sharing a content area | Overview, Activity, Files | Linkable sections need URL state; steps need a stepper |
-| Segmented control | A few compact, visible choices | Day / Week / Month | Long explanations need radio rows |
+| Segmented control | Switching a view in place | Board / List in a toolbar; Day / Week / Month in a date picker | Never a field in a form: among labels, selects, and inputs it has no edge to line up with, so a choice there is radio rows or a select |
 | In-page navigation | Jumping within a long page | Ingredients, Method, Nutrition | Tabs replace sections rather than scroll to them |
 | Filter bar | Narrowing by properties | Order status and delivery date | One useful filter still earns a control |
 | Filter chip | Toggling or removing a criterion | In stock; remove Status: Open | Distinguish selection, removal, and passive labels |

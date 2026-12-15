@@ -40,11 +40,13 @@ Do things sit on shared lines? It measures the part of the layer in view.
 | --- | --- |
 | Pink guide down, a small light count at one end | Three or more starts share this x in one column, or a card, tile, divider, or image edge runs here |
 | Dashed pink guide | Shared right edges |
-| Pink guide across | Shared tops or bottoms of boxes and edges |
+| Pink guide across | Shared tops or bottoms of boxes and edges, or shared text baselines |
+| Lighter pink guide | Only two share it, or it counts a label after an icon, a control after its icon, a row's parts under a stretched link, or the outer box of data (a chart, a waveform, an avatar). It shows the lines inside a card; no check measures against it |
 | Red box, `+2` | A start or a box's right edge 1 to 3px off a guide |
 | Orange box, `+8` | The same, 4 to 8px off (up to 12px inside a card) |
 | Dashed purple guide across | A style line: where one text style (size, weight, color) of a row of cards sits, drawn on its baseline when something leaves it |
 | Purple box | A baseline or inset miss; a box without a badge is a text the check names as pushed |
+| Blue dotted pair with a number | A near edge: a right edge 0 to 16px from where a thing on the row above or below starts, the gap in px. No check; you judge whether the two belong on one line |
 | Number badge | A check, same number as in the JSON, placed where it covers no text |
 
 Guides are scoped: a start compares with starts in its own column and container, and the contents of sibling cards compare with each other. Right edges count for boxes (cards, inputs, buttons, tables, dividers, images) and right-aligned text, never for ragged text. A card whose content inset, left or right, disagrees with its column's other cards is one `inset` check. A table is its outer edges plus, per column, the edge its cells align on (the right edge for right-aligned numbers); a cell 1 to 8px off it is an `edge` check. A miss on both sides is one check with the symmetric edit (`padding-inline`), so a half edit leaves a check behind.
@@ -55,7 +57,7 @@ In a shell it measures across panes (columns side by side, 70% of the layer's he
 
 **Live.** `window.__redlineLive = true` before the script, or `<script src=".../redline.js"></script>` in a click dummy, keeps it redrawing on DOM changes, scroll, and resize. **Alt+R** hides and shows it. `window.__redlineClear()` removes the overlay and its listeners.
 
-JSON: `lines`, `rows` (guides drawn down and across), `near` and `far` (`[{text, where, off, axis}]`, 1 to 3px and 4 to 8px), `checks`.
+JSON: `lines`, `rows` (guides drawn down and across, lighter ones included), `spans` (near edges: `from` and its `right` edge, `to` and its `left` start, `gap`), `near` and `far` (`[{text, where, off, axis}]`, 1 to 3px and 4 to 8px), `checks`.
 
 ## count.js
 
