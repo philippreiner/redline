@@ -31,7 +31,7 @@ Adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([
 
 ## Spacing
 
-- One-off values (13, 7, 31) → steps of the scale, on the 4px grid.
+- One-off values (13, 7, 31) → check against the product tokens.
 - Rows of one list with different heights or gaps, sibling cards with different padding → one of each.
 - A group closer to its neighbor than to its own items → smaller gaps inside groups than between them.
 - A button floating centered under start-aligned content → on the column's start edge or at its row's end.
@@ -58,7 +58,7 @@ Adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([
 - Containers with borders inside containers, a divider between every row → space groups first, then a tonal fill, a line only between fixed regions.
 - Properties (status, goal) as outlined buttons beside real actions → a chip or a select for the property, a button for the action.
 - A section title as large as the page title → one step down the type scale.
-- Over-detailed parts: every row with meta, icons, badges, and a second line → the one primary text, one value, and one mark the row needs.
+- Crowded rows → align what people compare and move incidental metadata into the detail.
 - Detailed diagrams, the more parts the worse → the simplest picture that answers the question, or a sentence.
 - Sparklines or mini bars in every stat tile → the number, its label, and its comparison.
 - Rainbow or glowing chart bars → one accent on what matters, the rest neutral.

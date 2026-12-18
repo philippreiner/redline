@@ -28,16 +28,11 @@ Use the pattern an expert in the field expects: users bring habits from the tool
 
 - Use a new pattern only for a job the familiar ones cannot do.
 
-## Objects wear one look
+## Recognition
 
-- Each object type (a person, a file, a project, a ticket) has one icon, one color, and one chip, wherever it appears: lists, pickers, chips, search, headers.
-- Pick an icon that names the object; a generic dot or square tells the user nothing. Two object types never share an icon.
-- Keep the map of object to icon and color in one place, usually the library, and extend it there.
-- A state renders one way (chip, dot, or text) in every list, from one status vocabulary. A state mark shows only on the exception; the normal state shows nothing.
-- Each action keeps one word, one icon, and one shortcut everywhere.
-- A value is not a state: durations, counts, and dates are plain text, never chips.
-- Different roles look different: a decorative icon never looks clickable, a secondary action never wears the primary's fill, and two kinds of badge never share shape and color. A property (status, goal, owner) shows as a chip or a select, an action as a button.
-- A checkbox shows only where something can be checked; an object's icon names the object.
+- Keep object names, icons and state meanings consistent across views. Choose text, chips or columns to suit the task.
+- Show normal states when they help comparison or distinguish a completed check from an unknown result.
+- Make actions recognizable as controls and keep their labels and shortcuts consistent.
 
 ## One shape language
 

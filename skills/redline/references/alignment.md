@@ -41,21 +41,17 @@ A shell with panes side by side (rail, list, detail, inspector) is a grid across
 
 ## Text styles per region
 
-- A region holds at most three text sizes; a row two sizes and one emphasis. Above five styles in a region, fold the extra greys, weights, and sizes into the ones already there.
+- Check whether differences in type reflect differences in importance.
 - `count.js` `fontSizes`, `fontWeights`, and `textColors` list every value with a sample; fold the one-offs first.
 
 ## Spacing scale
 
-- Keep the scale short: about six steps, each with a job, such as 4 inside a part, 8 between parts, 12 from a title to its content, 16 or 24 between groups, 32 or 48 between regions.
-- Every gap and padding comes from the scale. A value off the scale is a defect; a new step needs two places that need it.
-- The scale sits on a 4px grid: gaps, paddings, and fixed heights are multiples of 4. A 2px step is fine inside a small control, and an odd value that exactly centers something stays. `view.js` `grid` draws the grid under the shared edges; `count.js` `offGrid` lists the values off it.
-- Inside a group is at most half the gap between groups, every time.
-- `count.js` `gaps` lists the gaps in use; more values than the scale has steps is drift.
+- Use the product spacing scale. Make related items closer to each other than to the next group. Use `count.js` with `offGrid` to spot accidental differences.
 
 ## Rhythm
 
 - Boxes of one kind share one inner padding.
-- Siblings of one kind share one height: rows in a list, cards in a row.
+- Align repeated rows and cards even when content wraps.
 - Repeated sections repeat their spacing: the same title-to-content gap everywhere.
 
 ## Numbers
@@ -65,7 +61,7 @@ From `measure.sh` on each region. They show where to look; the overlay shows wha
 | Number | Target |
 | --- | --- |
 | `redline.js` `edge`, `baseline`, `inset`, `axis`, `band`, `indent` checks at 0.5 or more | None; `near` and `far` list every miss with its offset |
-| `redline.js` `lines`, `rows` | Fewer than before |
+| `redline.js` `lines`, `rows` | Check unexpected shifts between related elements |
 | `view.js` `bands` `rhythm` checks | None |
 | `count.js` `distinct.gaps` | No more values than the spacing scale has steps |
 
