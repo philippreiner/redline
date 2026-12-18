@@ -10,22 +10,7 @@ Every value on screen comes from the product's system, and fewer variants look c
 
 ## Few variants
 
-Every extra size, weight, color, radius, line, or gap is one more thing the eye has to sort. Count them on the inventory; above a cap, fold the one-off into its neighbor.
-
-| Kind | Cap |
-| --- | --- |
-| Font families | One for the interface, at most one more for display or code |
-| Font sizes | About five on a page, three per region, two per row |
-| Font weights | Two: regular and one emphasis |
-| Text colors | Three inks (primary, secondary, muted) plus meaning colors |
-| Radii | One family: control, box, and one capsule role ([components.md](components.md#one-shape-language)) |
-| Lines | One hairline weight and color, one stronger line for focus or the picked item |
-| Shadows | One per depth level |
-| Icons | One set and style, one size per text size |
-| Gaps | The steps of one short spacing scale ([alignment.md](alignment.md#spacing-scale)) |
-| Button variants | Primary, secondary, quiet, destructive; one height per context |
-
-- A value used once is a one-off until proven otherwise.
+Look for small differences between parts that do the same job. Reuse the same token when the difference carries no meaning. Preserve differences that improve legibility, interaction or hierarchy.
 
 ## Type
 
@@ -60,17 +45,6 @@ Every extra size, weight, color, radius, line, or gap is one more thing the eye 
 - Depth in dark comes from lighter surfaces, not shadows.
 - Check each changed screen once in dark: hairlines vanish, tinted fills turn muddy, logos on white glare.
 
-## Numbers
-
-From `count.js` on each changed screen.
-
-| Number | Target |
-| --- | --- |
-| `offTokenValues` per list | Empty where the project has tokens: every value comes from one |
-| `oneOffs` per list | 0, or each one named with its reason |
-| `distinct` per list | At or under its cap in [Few variants](#few-variants) |
-| `contrast` checks | None |
-
 ## Consistency pass
 
-For a code base whose screens have drifted apart. Start at the tokens: lay out every value `count.js` finds on the main screens on one page, with counts. Fold each raw value and one-off into its nearest token, and name the survivors as tokens and variants. Then parts on the reduced tokens, then layouts on the reduced parts, one level at a time across the product. Move every rule a linter can check into the linter. Done when the distinct counts fall and `offTokenValues` and the one-offs reach zero.
+Use `count.js` to look for repeated raw values and near-duplicate styles. Fix the shared token, component or layout that causes the drift. Check the affected screens in both themes and verify contrast again.

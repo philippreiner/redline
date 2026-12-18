@@ -5,7 +5,6 @@ Break each part with worst-case data before polishing it, then design every stat
 ## Text length
 
 - Try the shortest, the typical, and the longest real value, and the longest translation (German and Finnish run 30 to 40% longer than English).
-- Titles wrap to two lines, then clamp. A key value (an address, an amount, an ID, a name in a chip) is never cut: it wraps or opens.
 - Where text must truncate, the full value stays reachable: a tooltip, an expansion, the detail view.
 - `count.js` `text.truncated` lists text cut by an ellipsis or a line clamp; each entry is cut on purpose or a defect.
 - `view.js` `long` grows every text by 80% and plain counts to thousands, in place; `many` repeats the first visible list's rows up to 50. Run both on each changed screen; `broke` lists what newly clips or overlaps, and where.
@@ -15,14 +14,7 @@ Break each part with worst-case data before polishing it, then design every stat
 ## Density
 
 - Size for the mature account: three items and three hundred both work. A long list gets search, grouping, or paging.
-- One line per row by default; a second line only when it tells rows apart. A row carries one primary text, one chip, one icon at most.
-- One row height per list.
-
-## Variance with intent
-
-- Every difference means something. Two greys, two paddings, or two radii for one job are accidents: fold them.
-- Make one thing differ on purpose to make it stand out, the isolation effect: one per region, with everything around it uniform so the difference shows.
-- A second line, a new size, or a new grey under a value is one more variant. Fold it into the value, show it as an icon with a tooltip, or drop it.
+- Keep comparable fields aligned. Let rows grow for translations, zoom and context that changes a decision.
 
 ## Part states
 
@@ -34,8 +26,7 @@ Break each part with worst-case data before polishing it, then design every stat
 
 - Design every state of each changed surface: loading, empty, one item, many, long content, partial, error, no permission, stale.
 - Loading draws the real layout: skeletons of the real shape and count. Nothing jumps when data arrives or between pages.
-- Empty: one title, one line, one action. A screen that needs setup first shows one setup card.
-- Check zero data: each changed screen in an account with no data at all, as a first-time user meets it. It shows one next step, not a stack of empty sections.
+- Check the first visit and a filtered list with no matches. Offer setup or a way to clear filters where appropriate.
 - A state change keeps in place whatever the user is looking at.
 
 ## Speed and motion
@@ -52,7 +43,7 @@ Break each part with worst-case data before polishing it, then design every stat
 - Friction grows with how hard an action is to undo: Undo for anything reversible, a confirmation that names exactly what goes for the rest. When two designs tie, pick the reversible one.
 - Look away after an action and back: you can tell whether it worked.
 - An error says what happened, what still holds, and how to recover, in place. Retry only where retrying can work.
-- Validate when a field is left or the form is sent; the error sits under its field and replaces the helper.
+- Validate when a field is left or the form is sent; the error sits under its field and keeps any instructions needed to correct it.
 - Drafts and input survive navigation, reload, and failure.
 
 ## Browser behavior
